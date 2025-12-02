@@ -1,0 +1,7 @@
+google-adk
+pydantic
+sqlalchemy
+alembic
+psycopg2-binary
+python-dotenv
+pytest
