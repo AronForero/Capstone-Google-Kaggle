@@ -11,10 +11,8 @@ engine = create_engine(Config.DATABASE_URL)
 Session = sessionmaker(bind=engine)
 
 class DataExtractionAgent(LlmAgent):
-    def __init__(self, plugins=None):
-        super().__init__(
-            name="DataExtractionAgent",
-            instruction="""
+    name: str = "DataExtractionAgent"
+    instruction: str = """
 Extract the value, concept, category, subcategory, and payer from the user's expense message.
 You MUST use the following categories and their corresponding subcategories:
 Extract the following fields from the expense text:
@@ -34,13 +32,11 @@ Output Structure: JSON {
     "subcategory": str | null,
     "payer_name": str (inferred from sender or text)
 }
-""",
-            output_key="extracted_data"
-        )
+"""
+    output_key: str = "extracted_data"
 
 class FinancialLogicAgent(Agent):
-    def __init__(self):
-        super().__init__(name="FinancialLogicAgent")
+    name: str = "FinancialLogicAgent"
 
     def execute(self, input_data: dict) -> dict:
         extracted = input_data.get("extracted_data")
@@ -98,8 +94,7 @@ class FinancialLogicAgent(Agent):
             session.close()
 
 class ExpenseDBAgent(Agent):
-    def __init__(self):
-        super().__init__(name="ExpenseDBAgent")
+    name: str = "ExpenseDBAgent"
 
     def execute(self, input_data: dict) -> dict:
         expense_details = input_data.get("expense_details")
@@ -131,25 +126,19 @@ class ExpenseDBAgent(Agent):
             session.close()
 
 class SummaryAgent(LlmAgent):
-    def __init__(self):
-        super().__init__(
-            name="SummaryAgent",
-            instruction="""
+    name: str = "SummaryAgent"
+    instruction: str = """
 Generate a friendly confirmation message for the user about the registered expense.
 Include the concept, total amount, and the calculated amount each person is responsible for.
 Use the current chat context and the expense_details.
-""",
-            output_key="confirmation_summary"
-        )
+"""
+    output_key: str = "confirmation_summary"
 
 class ExpenseFlow(SequentialAgent):
-    def __init__(self):
-        super().__init__(
-            name="ExpenseFlow",
-            steps=[
-                DataExtractionAgent(),
-                FinancialLogicAgent(),
-                ExpenseDBAgent(),
-                SummaryAgent()
-            ]
-        )
+    name: str = "ExpenseFlow"
+    steps: list = [
+        DataExtractionAgent(),
+        FinancialLogicAgent(),
+        ExpenseDBAgent(),
+        SummaryAgent()
+    ]

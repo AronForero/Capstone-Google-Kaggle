@@ -11,8 +11,7 @@ engine = create_engine(Config.DATABASE_URL)
 Session = sessionmaker(bind=engine)
 
 class ExpenseDBReaderAgent(Agent):
-    def __init__(self):
-        super().__init__(name="ExpenseDBReaderAgent")
+    name: str = "ExpenseDBReaderAgent"
 
     def execute(self, input_data: dict) -> dict:
         transaction_type = input_data.get("transaction_type")
@@ -70,8 +69,7 @@ class ExpenseDBReaderAgent(Agent):
             session.close()
 
 class BalanceLogicAgent(Agent):
-    def __init__(self):
-        super().__init__(name="BalanceLogicAgent")
+    name: str = "BalanceLogicAgent"
 
     def execute(self, input_data: dict) -> dict:
         expenses = input_data.get("monthly_expenses_raw", [])
@@ -179,24 +177,18 @@ class BalanceLogicAgent(Agent):
         return {"final_balance_json": final_balance}
 
 class ReportAgent(LlmAgent):
-    def __init__(self):
-        super().__init__(
-            name="ReportAgent",
-            instruction="""
+    name: str = "ReportAgent"
+    instruction: str = """
 Using the final_balance_json, generate a clear and easy-to-read report for the user.
 Detail the total spend, category breakdown, and the exact current balance owed between the couple.
 Make it friendly and structured.
-""",
-            output_key="report_summary"
-        )
+"""
+    output_key: str = "report_summary"
 
 class BalanceFlow(SequentialAgent):
-    def __init__(self):
-        super().__init__(
-            name="BalanceFlow",
-            steps=[
-                ExpenseDBReaderAgent(),
-                BalanceLogicAgent(),
-                # ReportAgent()
-            ]
-        )
+    name: str = "BalanceFlow"
+    steps: list = [
+        ExpenseDBReaderAgent(),
+        BalanceLogicAgent(),
+        # ReportAgent()
+    ]

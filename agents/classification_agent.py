@@ -1,10 +1,8 @@
 from agents.base import LlmAgent
 
 class ClassificationAgent(LlmAgent):
-    def __init__(self):
-        super().__init__(
-            name="ClassificationAgent",
-            instruction="""
+    name: str = "ClassificationAgent"
+    instruction: str = """
 You are a financial router. Your task is to analyze the user's request and classify it as one of two types: 'Balance' or 'Expense'.
 
 - 'Balance': If the user asks for a summary, balance, report, or list of expenses. Examples: "Balance", "Resumen", "How much do I owe?", "Balance Abril".
@@ -12,8 +10,7 @@ You are a financial router. Your task is to analyze the user's request and class
 
 Output Key: transaction_type
 Output Structure: JSON {"classification": "Balance" | "Expense", "month": "YYYY-MM" (if applicable, else null)}
-""",
-            output_key="transaction_type"
-        )
+"""
+    output_key: str = "transaction_type"
 
 # TODO: add date tool
