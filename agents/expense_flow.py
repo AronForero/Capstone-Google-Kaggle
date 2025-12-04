@@ -6,7 +6,6 @@ from sqlalchemy.orm import sessionmaker
 from datetime import datetime
 import json
 
-# Database Setup
 engine = create_engine(Config.DATABASE_URL)
 Session = sessionmaker(bind=engine)
 
@@ -66,14 +65,6 @@ class FinancialLogicAgent(Agent):
             # Calculate split
             amount = float(extracted["amount"])
             
-            # Logic: Payer paid full amount. 
-            # Payer's share = amount * payer.split_percentage
-            # Partner's share = amount * partner.split_percentage
-            # Debt: Partner owes Payer their share.
-
-            # Como se quien le debe a quien y como se calcularia? 
-            # desglozar el split en otra tabla?
-            
             payer_share = amount * payer.split_percentage
             partner_share = amount * partner.split_percentage
             
@@ -87,7 +78,7 @@ class FinancialLogicAgent(Agent):
                 "description": f"{partner.name} owes {payer.name} {partner_share:.2f}"
             }
             
-            return {"expense_details": expense_details, "payer_obj": payer} # Pass payer object for DB agent
+            return {"expense_details": expense_details, "payer_obj": payer}
         except Exception as e:
             return {"error": str(e)}
         finally:

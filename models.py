@@ -14,7 +14,7 @@ class User(Base):
     
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
-    split_percentage = Column(Float, nullable=False) # 0.0 to 1.0
+    split_percentage = Column(Float, nullable=False)
     couple_id = Column(String, nullable=False) # Links two users together
     
     expenses = relationship("Expense", back_populates="payer", foreign_keys="[Expense.payer_id]")

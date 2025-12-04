@@ -10,7 +10,6 @@ import uuid
 from google.adk.runners import InMemoryRunner
 from google.adk.plugins.logging_plugin import LoggingPlugin
 
-# Database Setup
 engine = create_engine(Config.DATABASE_URL)
 Session = sessionmaker(bind=engine)
 
@@ -39,8 +38,6 @@ class CouplesFinanceOrchestrator(Agent):
             result = self.expense_flow.execute(context)
         elif transaction_type and transaction_type.get("classification") == "Balance":
             print("--- Executing Balance Flow ---")
-            # Need to fetch expenses from DB based on month (if provided) or all time
-            # For now, let's just pass the context and let the flow handle DB reading
             result = self.balance_flow.execute(context)
         else:
             print("--- Unknown Request Type ---")
@@ -49,15 +46,17 @@ class CouplesFinanceOrchestrator(Agent):
         return result
 
 def seed_users():
-    """Seeds the database with initial users if empty."""
+    """
+    Seeds the database with initial users if empty.
+    This function will be deprecated in the future.
+    """
     session = Session()
     try:
         if session.query(User).count() == 0:
             print("Seeding initial users...")
             couple_id = str(uuid.uuid4())
             
-            # Default users based on user prompt context (Aru and Mon)
-            # Percentages: Aru 63%, Mon 37% (Example, can be changed)
+            # Default users percentages: Aru 50%, Mon 50% (Example, can be changed)
             user1 = User(name="Aru", split_percentage=0.5, couple_id=couple_id)
             user2 = User(name="Mon", split_percentage=0.5, couple_id=couple_id)
             
@@ -83,30 +82,10 @@ if __name__ == "__main__":
     # Example usage
     orchestrator = CouplesFinanceOrchestrator()
     
-    # Test Expense
-    # input_msg = {"text": "carnes: 84000", "sender": "Aru"}
-    # orchestrator.set_input(input_msg)
-    # runner = InMemoryRunner(agent=orchestrator, plugins=[LoggingPlugin()])
-    # runner.run()
-
-    # input_msg = {"text": "Arroz masxmenos: 100000", "sender": "Aru"}
-    # orchestrator.set_input(input_msg)
-    # runner = InMemoryRunner(agent=orchestrator, plugins=[LoggingPlugin()])
-    # runner.run()
-
-    # input_msg = {"text": "estanteria cocina: 200000", "sender": "Mon"}
-    # orchestrator.set_input(input_msg)
-    # runner = InMemoryRunner(agent=orchestrator, plugins=[LoggingPlugin()])
-    # runner.run()
-
-    # input_msg = {"text": "entradas cine: 30000", "sender": "Aru"}
-    # orchestrator.set_input(input_msg)
-    # runner = InMemoryRunner(agent=orchestrator, plugins=[LoggingPlugin()])
-    # runner.run()
-    
     # Test Balance
-    # input_msg = {"text": "Resumen", "sender": "Mon"}
-    input_msg = {"text": "Uber: 80000", "sender": "Mon"}
+    input_msg = {"text": "Resumen", "sender": "Mon"}
+    # Test Expense
+    # input_msg = {"text": "Uber: 80000", "sender": "Mon"}
     orchestrator.set_input(input_msg)
     
     # Use async approach

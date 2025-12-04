@@ -41,8 +41,6 @@ class ExpenseDBReaderAgent(Agent):
                 extract('month', Expense.date) == month
             ).all()
             
-            # Get users (we need them for names and percentages)
-            # Assuming we are dealing with a single couple for now or filtering by sender's couple_id
             # For simplicity, we'll fetch all users or filter by the sender if provided
             sender = input_data.get("sender")
             if sender:
@@ -54,9 +52,9 @@ class ExpenseDBReaderAgent(Agent):
                     user_ids = [u.id for u in users]
                     expenses = [e for e in expenses if e.payer_id in user_ids]
                 else:
-                    users = session.query(User).all() # Fallback
+                    users = session.query(User).all()
             else:
-                users = session.query(User).all() # Fallback
+                users = session.query(User).all()
 
             return {
                 "monthly_expenses_raw": expenses, 
@@ -84,7 +82,8 @@ class BalanceLogicAgent(Agent):
         # Initialize counters
         total_spend = 0.0
         spend_by_user = {u.name: 0.0 for u in users}
-        debt_by_user = {u.name: 0.0 for u in users} # How much they SHOULD pay (their share)
+        # How much they SHOULD pay (their share)
+        debt_by_user = {u.name: 0.0 for u in users}
         category_breakdown = {}
         
         for expense in expenses:
@@ -99,16 +98,6 @@ class BalanceLogicAgent(Agent):
             # Category
             cat = expense.category or "Otros"
             category_breakdown[cat] = category_breakdown.get(cat, 0.0) + amount
-            
-            # Debt calculation is handled in the next loop for net position accuracy
- 
-
-        # Re-implementing the user's specific logic structure for clarity
-        # "aru_debe" in their code seemed to mean "Amount Aru Ought To Pay" or "Amount Aru Owes to Mon"?
-        # "deuda_total = abs(aru_debe - mon_debe)" -> This suggests they track "Debt to the other"
-        
-        # Let's do a standard "Net Position" calculation which is robust.
-        # Net Position = Total Paid - Total Share of Expenses
         
         user_positions = {u.name: 0.0 for u in users}
         
@@ -121,7 +110,6 @@ class BalanceLogicAgent(Agent):
                 user_positions[payer.name] += amount
             
             # Debit each user their share
-            
             if expense.shared_expense:
                 # It's a shared expense
                 partner_id = expense.partner_id
@@ -137,13 +125,12 @@ class BalanceLogicAgent(Agent):
                     if payer:
                         user_positions[payer.name] -= payer_share
                 else:
-                    # Fallback if partner not found (shouldn't happen with FK)
+                    # Fallback if partner not found
                     # Treat as personal expense.
                     if payer:
                         user_positions[payer.name] -= amount
             else:
-                # Personal expense (not shared)
-                # Debit payer full amount
+                # Personal expense (not shared) - Debit payer full amount
                 if payer:
                     user_positions[payer.name] -= amount
                 
@@ -190,5 +177,5 @@ class BalanceFlow(SequentialAgent):
     steps: list = [
         ExpenseDBReaderAgent(),
         BalanceLogicAgent(),
-        # ReportAgent()
+        ReportAgent()
     ]

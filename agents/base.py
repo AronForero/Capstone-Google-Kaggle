@@ -12,13 +12,11 @@ from google.adk.events.event_actions import EventActions
 from google.genai import types
 from pydantic import PrivateAttr
 
-# Configure Gemini
 if Config.GOOGLE_API_KEY:
     genai.configure(api_key=Config.GOOGLE_API_KEY)
 
 class Agent(BaseAgent):
-    # BaseAgent already has 'name' field.
-    
+    # Important:
     # We add a field to hold input data if we want to pass it via the instance
     # But for ADK runner, we might need to parse the user message.
     # Let's add a temporary holder for input data.
@@ -40,25 +38,17 @@ class Agent(BaseAgent):
         input_data = self._current_input
         
         # If not set, try to parse from the last message in history (if available)
-        # For now, we rely on set_input being called or input being passed via a side channel
-        # because accessing history from ctx is complex without more ADK knowledge.
-        
         if input_data is None:
              # Fallback: try to read from a global or assume empty dict
              input_data = {}
 
         # Run synchronous execute
-        # In a real async app, we should run this in a thread pool if it blocks
+        # Important: In a real async app, we should run this in a thread pool if it blocks
         result = self.execute(input_data)
         
         # Create an event with the result
-        # We wrap the result in a way that looks like content or just custom action
-        # For logging purposes, we want the result to be visible.
-        
-        # Convert result to string for content
         result_str = str(result)
         content = types.Content(parts=[types.Part(text=result_str)])
-        
         event = Event(
             invocation_id=ctx.invocation_id,
             author=self.name,
@@ -107,12 +97,7 @@ class SequentialAgent(Agent):
     def execute(self, input_data: Any) -> Any:
         current_data = input_data
         for step in self.steps:
-            # print(f"Executing step: {step.name}") # ADK LoggingPlugin should handle this if we ran them via ADK
-            # But here we are running them synchronously via execute()
-            # So LoggingPlugin won't see sub-agents unless we manually trigger or use run_async
-            
-            # For now, we keep the synchronous execution. 
-            # The LoggingPlugin will see the ROOT agent start/end.
+            # As we are running the agents synchronously, we will not see sub-agent logs.
             # To see sub-agents, we would need to refactor this loop to use ADK's runner or manual callbacks.
             
             result = step.execute(current_data)
